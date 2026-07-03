@@ -54,6 +54,11 @@ import { FeeStructureItem } from "./FeeStructure/FeeStructureItem.js";
 import { Attendance } from "./Attendance.js";
 import { AttendancePeriod } from "./AttendancePeriod.js";
 
+// --- Leave Management ---
+import { LeaveType } from "./leaveManagement/LeaveType.js";
+import { LeaveApplication } from "./leaveManagement/LeaveApplication.js";
+import { LeaveBalance } from "./leaveManagement/LeaveBalance.js";
+
 // ==========================================
 // 1. TENANT & BILLING ASSOCIATIONS
 // ==========================================
@@ -316,6 +321,26 @@ Mark.belongsTo(ExamSchedule, {
   as: "examSchedule",
 });
 
+// ==========================================
+// 9. LEAVE MANAGEMENT
+// ==========================================
+// LeaveType
+Tenant.hasMany(LeaveType, { foreignKey: "tenantId", as: "leaveTypes" });
+LeaveType.belongsTo(Tenant, { foreignKey: "tenantId", as: "organization" });
+
+// LeaveApplication
+Staff.hasMany(LeaveApplication, { foreignKey: "staffId", as: "leaveApplications" });
+LeaveApplication.belongsTo(Staff, { foreignKey: "staffId", as: "staff" });
+LeaveApplication.belongsTo(LeaveType, { foreignKey: "leaveTypeId", as: "leaveType" });
+LeaveType.hasMany(LeaveApplication, { foreignKey: "leaveTypeId", as: "applications" });
+LeaveApplication.belongsTo(User, { foreignKey: "reviewedById", as: "reviewedBy" });
+
+// LeaveBalance
+Staff.hasMany(LeaveBalance, { foreignKey: "staffId", as: "leaveBalances" });
+LeaveBalance.belongsTo(Staff, { foreignKey: "staffId", as: "staff" });
+LeaveBalance.belongsTo(LeaveType, { foreignKey: "leaveTypeId", as: "leaveType" });
+LeaveType.hasMany(LeaveBalance, { foreignKey: "leaveTypeId", as: "balances" });
+
 Tenant.addScope("active", { where: { status: "active" } });
 
 export {
@@ -354,4 +379,7 @@ export {
   FeeHead,
   FeeStructure,
   FeeStructureItem,
+  LeaveType,
+  LeaveApplication,
+  LeaveBalance,
 };
